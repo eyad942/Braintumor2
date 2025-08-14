@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Prediction System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background: #f0f0f0;
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            background: rgb(12, 5, 74);
+            color: white;
+            padding: 20px;
+            font-size: 24px;
+        }
+        .upload-section, .result-section, .info-section {
+            margin: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+        }
+        input, button, select {
+            margin: 10px 0;
+            padding: 10px;
+            font-size: 16px;
+        }
+        button {
+            background: linear-gradient(45deg, #2f0199, #850c0c);
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: background 0.5s;
+        }
+        button:hover {
+            background: linear-gradient(45deg, #850c0c, #2f0199);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        table, th, td {
+            border: 1px solid black;
+        }
+        th, td {
+            padding: 10px;
+            text-align: left;
+        }
+        footer {
+            margin-top: 20px;
+            padding: 10px;
+            background: #333;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    Welcome to the AI Prediction System
+</header>
+
+<div class="upload-section">
+    <h2>Upload an Image</h2>
+    <input type="file" id="imageUpload" onchange="previewImage()">
+    <img id="uploadedImage" style="max-width: 300px; display: none;">
+    <button onclick="uploadImage()">Predict</button>
+</div>
+
+<div class="info-section">
+    <h2>Patient Information</h2>
+    <label>Name: <input type="text" id="patientName"></label><br>
+    <label>Age: <input type="number" id="patientAge"></label><br>
+    <label>Gender:
+        <select id="patientGender">
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+        </select>
+    </label><br>
+    <button onclick="savePatientInfo()">Save Info</button>
+</div>
+
+<div class="result-section">
+    <h2>Prediction Results</h2>
+    <table>
+        <tr><th>Field</th><th>Value</th></tr>
+        <tr><td>Name</td><td id="patientNameDisplay">Not Provided</td></tr>
+        <tr><td>Age</td><td id="patientAgeDisplay">Not Provided</td></tr>
+        <tr><td>Gender</td><td id="patientGenderDisplay">Not Provided</td></tr>
+        <tr><td>Prediction</td><td id="predictionResult">-</td></tr>
+        <tr><td>Confidence</td><td id="predictionConfidence">-</td></tr>
+    </table>
+    <button onclick="printResults()">Print Results</button>
+</div>
+
+<footer>
+    <p>© 2025 AI Medical System</p>
+</footer>
+
+<script>
+    function previewImage() {
+        const file = document.getElementById('imageUpload').files[0];
+        const reader = new FileReader();
+        reader.onloadend = function() {
+            const img = document.getElementById('uploadedImage');
+            img.src = reader.result;
+            img.style.display = 'block';
+        }
+        if (file) {
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function savePatientInfo() {
+        const name = document.getElementById('patientName').value;
+        const age = document.getElementById('patientAge').value;
+        const gender = document.getElementById('patientGender').value;
+        document.getElementById('patientNameDisplay').innerText = name || "Not Provided";
+        document.getElementById('patientAgeDisplay').innerText = age || "Not Provided";
+        document.getElementById('patientGenderDisplay').innerText = gender || "Not Provided";
+    }
+
+    function uploadImage() {
+        const fileInput = document.getElementById('imageUpload');
+        const file = fileInput.files[0];
+        if (!file) {
+            alert("Please select an image first.");
+            return;
+        }
+        const formData = new FormData();
+        formData.append("file", file);
+        fetch("http://127.0.0.1:5000/predict", {
+            method: "POST",
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('predictionResult').innerText = data.prediction;
+            document.getElementById('predictionConfidence').innerText = data.confidence.toFixed(4);
+        })
+        .catch(error => {
+            console.error("Error:", error);
+            alert("Error in prediction. Check console for details.");
+        });
+    }
+
+    function printResults() {
+        window.print();
+    }
+</script>
+
+</body>
+</html>
